@@ -68,7 +68,12 @@ class GoogleChatAppConnector(BaseConnector):
                 canonical_parts.append(part)
                 continue
 
-            if not part or part in {".", ".."} or any(char in part for char in "\\?#") or any(ord(char) <= 32 for char in part):
+            if (
+                not part
+                or part in {".", ".."}
+                or any(char in part for char in "\\?#")
+                or any(ord(char) <= 32 for char in part)
+            ):
                 return None
             canonical_parts.append(quote(part, safe=""))
 
@@ -78,7 +83,12 @@ class GoogleChatAppConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -103,14 +113,21 @@ class GoogleChatAppConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), message)
 
@@ -155,7 +172,9 @@ class GoogleChatAppConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         try:
             r = request_func(
@@ -165,7 +184,12 @@ class GoogleChatAppConnector(BaseConnector):
                 **kwargs,
             )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -198,15 +222,21 @@ class GoogleChatAppConnector(BaseConnector):
                 "grant_type": "authorization_code",
             }
 
-        ret_val, resp_json = self._make_rest_call(action_result=action_result, url=token_url, data=payload, method="post")
+        ret_val, resp_json = self._make_rest_call(
+            action_result=action_result, url=token_url, data=payload, method="post"
+        )
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, f"Failure in tokenization process {resp_json}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Failure in tokenization process {resp_json}"
+            )
 
         try:
             self._access_token = resp_json["access_token"]
         except:
-            return action_result.set_status(phantom.APP_ERROR, f"There is no access token inside request response: {resp_json}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"There is no access token inside request response: {resp_json}"
+            )
 
         self._state["access_token"] = self.encode_token(resp_json["access_token"])
         if grant_type != "refresh_token":
@@ -244,7 +274,9 @@ class GoogleChatAppConnector(BaseConnector):
 
         parent = self._canonicalize_resource_name(param["parent_space"], ("spaces", None))
         if parent is None:
-            return action_result.set_status(phantom.APP_ERROR, "Parent space must match spaces/{space}")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Parent space must match spaces/{space}"
+            )
 
         gen_ret_val = self._generate_new_access_token(action_result, grant_type="refresh_token")
         if phantom.is_fail(gen_ret_val):
@@ -267,15 +299,22 @@ class GoogleChatAppConnector(BaseConnector):
         if param.get("messageid"):
             parameters.update({"messageid": param.get("messageid")})
 
-        headers = {"Authorization": "Bearer " + self._access_token, "Content-Type": "application/json; charset=utf-8"}
+        headers = {
+            "Authorization": "Bearer " + self._access_token,
+            "Content-Type": "application/json; charset=utf-8",
+        }
 
         url = self._base_url + f"/v1/{parent}/messages"
 
         # make rest call
-        ret_val, response = self._make_rest_call(url, action_result, method="post", params=parameters, headers=headers, json=json_content)
+        ret_val, response = self._make_rest_call(
+            url, action_result, method="post", params=parameters, headers=headers, json=json_content
+        )
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, f"Create message request failed: {response}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Create message request failed: {response}"
+            )
 
         # Add the response into the data section
         action_result.add_data(response)
@@ -292,7 +331,9 @@ class GoogleChatAppConnector(BaseConnector):
 
         name = self._canonicalize_resource_name(param["name"], ("spaces", None, "messages", None))
         if name is None:
-            return action_result.set_status(phantom.APP_ERROR, "Message name must match spaces/{space}/messages/{message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Message name must match spaces/{space}/messages/{message}"
+            )
 
         gen_ret_val = self._generate_new_access_token(action_result, grant_type="refresh_token")
         if phantom.is_fail(gen_ret_val):
@@ -305,13 +346,20 @@ class GoogleChatAppConnector(BaseConnector):
         # Required values can be accessed directly
         url = self._base_url + f"/v1/{name}"
 
-        headers = {"Authorization": "Bearer " + self._access_token, "Content-Type": "application/json; charset=utf-8"}
+        headers = {
+            "Authorization": "Bearer " + self._access_token,
+            "Content-Type": "application/json; charset=utf-8",
+        }
 
         # make rest call
-        ret_val, response = self._make_rest_call(url, action_result, method="get", params=None, headers=headers)
+        ret_val, response = self._make_rest_call(
+            url, action_result, method="get", params=None, headers=headers
+        )
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, f"Read message request failed: {response}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Read message request failed: {response}"
+            )
 
         # Add the response into the data section
         action_result.add_data(response)
@@ -395,7 +443,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -428,7 +478,9 @@ def main():
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=FS_DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=FS_DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))

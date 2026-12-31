@@ -7,7 +7,7 @@
     "logo": "logo_googlechatapp.svg",
     "logo_dark": "logo_googlechatapp_dark.svg",
     "product_name": "Google Chat App",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "product_version_regex": ".*",
     "publisher": "Splunk Community",
     "contributors": [
@@ -20,7 +20,7 @@
     "utctime_updated": "2026-08-04T00:09:59.619167Z",
     "package_name": "phantom_googlechatapp",
     "main_module": "googlechatapp_connector.py",
-    "min_phantom_version": "6.1.1.211",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": false,
     "app_wizard_version": "1.0.0",
     "configuration": {
@@ -236,9 +236,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }

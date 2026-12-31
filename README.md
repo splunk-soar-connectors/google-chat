@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 1.0.3 <br>
 Product Vendor: Google Cloud <br>
 Product Name: Google Chat App <br>
-Minimum Product Version: 6.1.1.211
+Minimum Product Version: 7.0.0
 
 This app integrate services with Google Chat and manage Chat resources such as i.e messages. Remmeber that user will need authentication code, check Github or SplunkBase for information on how to obtain it
 

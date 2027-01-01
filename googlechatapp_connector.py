@@ -100,7 +100,7 @@ class GoogleChatAppConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
@@ -233,7 +233,7 @@ class GoogleChatAppConnector(BaseConnector):
 
         try:
             self._access_token = resp_json["access_token"]
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR, f"There is no access token inside request response: {resp_json}"
             )

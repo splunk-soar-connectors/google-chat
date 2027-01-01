@@ -1,4 +1,4 @@
-# File: googlechatapp_consts.py
+# This source file is googlechatapp_consts.py.
 
 # Copyright (c) Splunk, 2024-2026
 

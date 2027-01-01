@@ -1,4 +1,4 @@
-# File: googlechatapp_connector.py
+# This source file is googlechatapp_connector.py.
 
 # Copyright (c) Splunk, 2024-2026
 
@@ -179,7 +179,6 @@ class GoogleChatAppConnector(BaseConnector):
         try:
             r = request_func(
                 url,
-                # auth=(username, password),  # basic authentication
                 verify=config.get("verify_server_cert", True),
                 **kwargs,
             )
